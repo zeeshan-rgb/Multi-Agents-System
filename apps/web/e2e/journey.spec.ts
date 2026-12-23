@@ -23,7 +23,7 @@ test("an owner sets up an organization and a teammate joins it", async ({ page, 
   const other = await browser.newContext();
   const sam = await other.newPage();
   await test.step("the teammate opens the invitation, registers and joins", async () => {
-    await sam.goto(await emailedLink("sam@example.com"));
+    await sam.goto(await emailedLink("sam@example.com", "You have been invited"));
     await expect(sam.getByRole("link", { name: "Create an account" })).toBeVisible();
     expect(sam.url()).not.toContain("token"); // not left in the address bar
     await createAccount(sam, "sam@example.com", "Sam Lee");
@@ -109,7 +109,7 @@ test("signing in and recovering an account", async ({ page }) => {
   await page.getByLabel("Email").fill("kim@example.com");
   await page.getByRole("button", { name: "Email me a link" }).click();
   await expect(page.getByRole("heading", { name: "Check your email" })).toBeVisible();
-  const link = await emailedLink("kim@example.com");
+  const link = await emailedLink("kim@example.com", "Choose a new password");
   await page.goto(link);
   await expect(page.getByLabel("Your name")).toHaveCount(0);
   await page.getByLabel("Password").fill("a different long password");
