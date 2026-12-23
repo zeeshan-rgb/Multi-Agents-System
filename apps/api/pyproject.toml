@@ -1,0 +1,56 @@
+[project]
+name = "abp"
+version = "0.1.0"
+description = "Agentic AI Workforce Platform API"
+requires-python = ">=3.11,<3.14"
+dependencies = [
+  "alembic",
+  "argon2-cffi",
+  "email-validator",
+  "fastapi",
+  "psycopg[binary]",
+  "pydantic-settings",
+  "sqlalchemy>=2.1",
+  "uvicorn",
+]
+
+[dependency-groups]
+dev = ["httpx", "import-linter", "pyright", "pytest", "ruff"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/abp"]
+
+[tool.uv]
+# ADR-009: wait a week before adopting a new release. uv.lock pins exact versions and hashes.
+exclude-newer = "7 days"
+
+[tool.ruff]
+line-length = 110
+[tool.ruff.lint]
+ignore = ["E501"]  # the formatter wraps code; long strings are fine
+select = ["E", "F", "I", "B", "UP", "S", "SIM", "RUF"]
+[tool.ruff.lint.flake8-bugbear]
+extend-immutable-calls = ["fastapi.Depends"]
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106", "S603", "S607"]
+
+[tool.pyright]
+include = ["src", "tests"]
+venvPath = "."
+venv = ".venv"
+typeCheckingMode = "standard"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q --strict-markers"
+
+[tool.importlinter]
+root_package = "abp"
+[[tool.importlinter.contracts]]
+name = "Modules depend only on the layers below them"
+type = "layers"
+layers = ["abp.main", "abp.identity", "abp.permissions", "abp.audit", "abp.core"]
