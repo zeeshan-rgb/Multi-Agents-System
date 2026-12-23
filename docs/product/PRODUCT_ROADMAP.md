@@ -28,7 +28,7 @@ Phases 0 to 7 make up the first meaningful release. **Talk to customers during P
 
 Each one is a small change with its own tests.
 
-**Done:** 1.2 to 1.8, and 1.10 for the API. **Partly done:** 1.1, because the web project is missing and CI has not run yet (nothing has been pushed). **Not started:** 1.9.
+**Done:** 1.2 to 1.8, and 1.10 for the API. **Partly done:** 1.1, because the web project is missing; CI passes for the API. **Not started:** 1.9.
 
 | # | Task | Done when |
 | --- | --- | --- |
