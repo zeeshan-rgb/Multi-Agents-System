@@ -11,7 +11,7 @@ An Agentic AI Workforce Platform (SaaS) for small software companies. Two engine
 
 ## Current status
 - 2026-12-23: Owner approved Phase 0 and started Phase 1. API side done: tasks 1.2 to 1.8 and 1.10. 37 tests pass, plus lint, types and module boundaries.
-- 2026-12-23: Web app (1.9) done, so Phase 1 is complete. 38 API tests and 4 browser tests pass. `main` still holds only the first commit; the web app is on branch `feat/web-app`.
+- 2026-12-23: Web app (1.9) done, so Phase 1 is complete. 38 API tests and 4 browser tests pass. Merged into `main`; CI runs on every pushed branch.
 
 ## Decisions
 See `docs/decisions/ARCHITECTURAL_DECISIONS.md`. Accepted. The biggest changes from the blueprint: tenant isolation in Phase 1, our own model gateway instead of LiteLLM, six agents instead of 17 at first.
@@ -34,5 +34,4 @@ See `docs/decisions/ARCHITECTURAL_DECISIONS.md`. Accepted. The biggest changes f
 - Product name?
 
 ## Next steps
-1. Merge `feat/web-app` once the owner agrees.
-2. Phase 2, the model gateway. It needs an AI provider key that the owner enters.
+1. Phase 2, the model gateway. It needs an AI provider key that the owner enters.
