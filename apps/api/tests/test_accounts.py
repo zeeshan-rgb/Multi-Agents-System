@@ -80,6 +80,16 @@ def test_a_link_expires_and_survives_a_rejected_password(
     assert client.post("/auth/set-password", json={**body, "display_name": "A"}).status_code == 400
 
 
+def test_links_say_whether_a_name_is_still_needed(people: People, outbox: Outbox) -> None:
+    client, email = people.client(), f"{uuid4().hex}@example.com"
+    client.post("/auth/register", json={"email": email})
+    client.post("/auth/password-reset", json={"email": email})  # reset before the account was ever finished
+    assert ["set-password?new=1#" in m[2] for m in outbox.messages] == [True, True]
+    person = people.join()
+    client.post("/auth/password-reset", json={"email": person.email})
+    assert "set-password#" in outbox.messages[-1][2]
+
+
 def test_one_link_used_twice_at_once_works_once(people: People, outbox: Outbox) -> None:
     client, email = people.client(), f"{uuid4().hex}@example.com"
     client.post("/auth/register", json={"email": email})
@@ -119,7 +129,7 @@ def test_writes_from_another_site_are_blocked(people: People) -> None:
     )
     assert evil.status_code == 403
     ours = person.client.post(
-        "/organizations", json={"name": "X"}, headers={"Origin": "http://localhost:3000"}
+        "/organizations", json={"name": "X"}, headers={"Origin": "http://localhost:3410"}
     )
     assert ours.status_code == 201
 

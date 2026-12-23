@@ -1,6 +1,6 @@
 # System architecture
 
-**Status: the API foundation (`core`, `identity`, `permissions`, `audit`) is built. Everything else is planned.** The reasons behind the main choices are in the [decision log](../decisions/ARCHITECTURAL_DECISIONS.md).
+**Status: the API foundation (`core`, `identity`, `permissions`, `audit`) and the web app for it are built. Everything else is planned.** The reasons behind the main choices are in the [decision log](../decisions/ARCHITECTURAL_DECISIONS.md).
 
 ```mermaid
 flowchart LR

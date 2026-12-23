@@ -31,7 +31,9 @@ def test_invited_person_joins_with_the_right_role(people: People) -> None:
     ada = people.join()
     org = ada.new_org()
     dev = people.add(ada, org, "developer")
-    assert dev.client.get(f"/organizations/{org}").json()["role"] == "developer"
+    detail = dev.client.get(f"/organizations/{org}").json()
+    assert detail["role"] == "developer"
+    assert "agents.edit" in detail["permissions"] and "members.manage" not in detail["permissions"]
     assert {m["email"] for m in dev.client.get(f"/organizations/{org}/members").json()} == {
         ada.email,
         dev.email,

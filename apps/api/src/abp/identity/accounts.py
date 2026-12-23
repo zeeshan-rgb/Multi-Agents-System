@@ -51,7 +51,7 @@ def _log(conn: Connection, user_id: UUID | None, event: str, ip: str | None) -> 
     )
 
 
-def _new_link(conn: Connection, user_id: UUID, settings: Settings) -> str:
+def _new_link(conn: Connection, user_id: UUID, settings: Settings, *, new_account: bool) -> str:
     token = new_token()
     conn.execute(
         text(
@@ -61,7 +61,8 @@ def _new_link(conn: Connection, user_id: UUID, settings: Settings) -> str:
         {"u": user_id, "h": token_hash(token), "m": settings.link_minutes},
     )
     # The token goes after '#', which browsers do not send to servers or in the Referer header.
-    return f"{settings.web_origin}/set-password#token={token}"
+    page = "set-password?new=1" if new_account else "set-password"  # new accounts also need a name
+    return f"{settings.web_origin}/{page}#token={token}"
 
 
 @router.post("/auth/register", status_code=202, dependencies=[Depends(public)])
@@ -89,7 +90,7 @@ def register(body: EmailIn, request: Request, db: Db, settings: AppSettings, tas
             message = f"Someone tried to register with this address. Sign in at {settings.web_origin}/login"
         else:
             subject = "Finish creating your account"
-            message = f"Choose a password: {_new_link(conn, user.id, settings)}"
+            message = f"Choose a password: {_new_link(conn, user.id, settings, new_account=True)}"
     tasks.add_task(mailer.send, user.email, subject, message)
 
 
@@ -103,12 +104,16 @@ def request_reset(
     mailer: Mailer = request.app.state.mailer
     with db.accounts() as conn:
         user = conn.execute(
-            text("SELECT id, email FROM users WHERE email = :e AND disabled_at IS NULL"), {"e": body.email}
+            text(
+                "SELECT id, email, password_hash IS NOT NULL AS active FROM users "
+                "WHERE email = :e AND disabled_at IS NULL"
+            ),
+            {"e": body.email},
         ).one_or_none()
         if user is None:
             return
         _log(conn, user.id, "reset_requested", ip)
-        link = _new_link(conn, user.id, settings)
+        link = _new_link(conn, user.id, settings, new_account=not user.active)
     tasks.add_task(mailer.send, user.email, "Choose a new password", f"Choose a new password: {link}")
 
 

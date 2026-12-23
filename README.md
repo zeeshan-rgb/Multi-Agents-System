@@ -2,7 +2,7 @@
 
 AI agents that answer questions from a company's data, fix issues in its code, and connect the two, with people in control of risky actions.
 
-**Status: Phase 1. The API for accounts, organizations and permissions works. There is no web app and there are no AI agents yet.** To run it, see [CONTRIBUTING.md](CONTRIBUTING.md).
+**Status: Phase 1 complete. People can register, set up an organization, invite teammates and manage access, in the web app and the API. There are no AI agents yet.** To run it, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 | Document | Covers |
 | --- | --- |
@@ -15,6 +15,7 @@ AI agents that answer questions from a company's data, fix issues in its code, a
 | [Database](docs/database/DATABASE_DESIGN.md) | Tested schema and entity diagram |
 | [Security](docs/security/SECURITY_THREAT_MODEL.md) | Risk tiers, roles, threats |
 | [API](docs/api/API_SPECIFICATION.md) | Endpoints and who may call them |
+| [Web app](docs/design/UI_UX_SPECIFICATION.md) | Screens, language and visual rules |
 | [Testing](docs/testing/TEST_STRATEGY.md) | What the tests prove |
 | [Source blueprint](docs/product/SOURCE_BLUEPRINT.md) | The original brief, unchanged |
 
@@ -22,7 +23,6 @@ AI agents that answer questions from a company's data, fix issues in its code, a
 
 The blueprint asks for 19 documents. Agent architecture is covered in Agents and communication. The rest are written when there is something real to describe:
 
-- **Phase 1:** UI/UX specification, with the web app
 - **Phase 3:** integration specification
 - **Phases 5 and 6:** the detailed specification for each engine
 - **Phase 10:** billing architecture

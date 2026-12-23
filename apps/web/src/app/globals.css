@@ -1,0 +1,35 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Schibsted Grotesk Variable", system-ui, sans-serif;
+  --color-ink: #10262d;
+  --color-muted: #51676e;
+  --color-line: #d3dddf;
+  --color-ground: #f1f5f5;
+  --color-petrol: #0f3a45;
+  --color-action: #0b6470;
+  --color-action-deep: #084b55;
+  --color-danger: #a8323a;
+  /* Amber has one meaning everywhere: a person needs to act. Never use it for decoration. */
+  --color-person: #f3b63a;
+  --color-person-wash: #fdf3dc;
+}
+
+body {
+  background: var(--color-ground);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-action);
+  outline-offset: 2px;
+}
+
+.on-dark :focus-visible {
+  outline-color: white;
+}
+
+dialog::backdrop {
+  background: rgb(16 38 45 / 0.55);
+}

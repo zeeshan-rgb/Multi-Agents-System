@@ -37,6 +37,10 @@ class OrganizationOut(BaseModel):
     role: str
 
 
+class OrganizationDetailOut(OrganizationOut):
+    permissions: list[str]  # lets the web app hide what the caller cannot do; the API still enforces it
+
+
 class WorkspaceOut(BaseModel):
     id: UUID
     name: str
@@ -127,11 +131,11 @@ def create_organization(body: NameIn, request: Request, user: User, db: Db) -> O
 
 
 @router.get("/organizations/{org_id}")
-def get_organization(tenant: CanView) -> OrganizationOut:
+def get_organization(tenant: CanView) -> OrganizationDetailOut:
     row = tenant.conn.execute(
         text("SELECT id, name, slug FROM organizations WHERE id = :o"), {"o": tenant.org_id}
     ).one()
-    return OrganizationOut(**row._mapping, role=tenant.role)
+    return OrganizationDetailOut(**row._mapping, role=tenant.role, permissions=sorted(tenant.permissions))
 
 
 @router.patch("/organizations/{org_id}")

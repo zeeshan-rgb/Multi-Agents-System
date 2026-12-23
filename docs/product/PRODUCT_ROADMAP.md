@@ -1,6 +1,6 @@
 # Roadmap
 
-**Current phase: 1.** The API side is built and tested. The web app (1.9) is next.
+**Phase 1 is complete. Phase 2, the model gateway, is next.**
 
 The blueprint contains two different phase lists. This uses the one in Part 15, with tenant isolation moved to Phase 1 ([ADR-003](../decisions/ARCHITECTURAL_DECISIONS.md)). The blueprint's 9 to 12 months assumed a small team and is not a commitment, so this lists order, not dates.
 
@@ -28,7 +28,7 @@ Phases 0 to 7 make up the first meaningful release. **Talk to customers during P
 
 Each one is a small change with its own tests.
 
-**Done:** 1.2 to 1.8, and 1.10 for the API. **Partly done:** 1.1, because the web project is missing; CI passes for the API. **Not started:** 1.9.
+**All ten tasks are done.**
 
 | # | Task | Done when |
 | --- | --- | --- |
@@ -51,4 +51,5 @@ Each one is a small change with its own tests.
 | Container engine on E:, or a remote sandbox | Phase 6 | AI-written code must run in isolation; C: has only 3.5 GB free |
 | GitHub App registration | Phase 6 | Repository access |
 | More free memory | Now | Windows ran out of memory during Phase 1, with Polarion, Chrome and other projects running |
+| Real visitor addresses behind the web server | Phase 11 | The API sees the web server's address for everyone, so rate limits per address are shared. The hosting setup must pass the real address safely. |
 | A mail provider | Phase 11 | Emails are only written to files today |
