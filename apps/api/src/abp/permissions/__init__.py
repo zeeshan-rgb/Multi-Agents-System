@@ -6,6 +6,7 @@ The application refuses to start if an endpoint does not.
 
 import ipaddress
 from collections.abc import Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass
 from typing import Annotated, Any
 from uuid import UUID
@@ -106,6 +107,11 @@ class Requires:
         self.permission = permission
 
     def __call__(self, org_id: UUID, request: Request, db: Db, user: User) -> Iterator[Tenant]:
+        with self.confirmed(org_id, request, db, user) as tenant:
+            yield tenant
+
+    @contextmanager
+    def confirmed(self, org_id: UUID, request: Request, db: Database, user: CurrentUser) -> Iterator[Tenant]:
         with db.tenant(user_id=user.id, org_id=org_id) as conn:
             row = conn.execute(
                 text(
@@ -121,6 +127,26 @@ class Requires:
             if self.permission not in row.permissions:
                 raise HTTPException(403, "You do not have permission to do this.")
             yield Tenant(conn, org_id, user, row.role_code, frozenset(row.permissions), client_ip(request))
+
+
+@dataclass(frozen=True)
+class Member:
+    """A confirmed member, without an open transaction."""
+
+    org_id: UUID
+    user: CurrentUser
+
+
+class RequiresMember(Requires):
+    """For endpoints that wait for an outside service, which must not hold a database connection meanwhile."""
+
+    def __call__(self, org_id: UUID, request: Request, db: Db, user: User) -> Member:  # type: ignore[override]
+        with self.confirmed(org_id, request, db, user):
+            return Member(org_id, user)
+
+
+def member_with(permission: str) -> Any:
+    return Depends(RequiresMember(permission))
 
 
 def tenant_with(permission: str) -> Any:

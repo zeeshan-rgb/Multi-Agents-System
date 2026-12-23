@@ -5,9 +5,14 @@ description = "Agentic AI Workforce Platform API"
 requires-python = ">=3.11,<3.14"
 dependencies = [
   "alembic",
+  "anthropic>=2.21.0",
   "argon2-cffi",
+  "cryptography>=51.0.1",
   "email-validator",
   "fastapi",
+  "google-genai>=3.10.0",
+  "httpx2>=2.18.1",
+  "openai>=3.71.0",
   "psycopg[binary]",
   "pydantic-settings",
   "sqlalchemy>=2.1",
@@ -50,7 +55,15 @@ addopts = "-q --strict-markers"
 
 [tool.importlinter]
 root_package = "abp"
+include_external_packages = true
 [[tool.importlinter.contracts]]
 name = "Modules depend only on the layers below them"
 type = "layers"
-layers = ["abp.main", "abp.identity", "abp.permissions", "abp.audit", "abp.core"]
+layers = ["abp.main", "abp.model_gateway", "abp.identity", "abp.integrations", "abp.permissions", "abp.audit", "abp.core"]
+
+[[tool.importlinter.contracts]]
+name = "Only the model gateway talks to AI providers"
+type = "forbidden"
+source_modules = ["abp.main", "abp.identity", "abp.integrations", "abp.permissions", "abp.audit", "abp.core"]
+forbidden_modules = ["anthropic", "openai", "google"]
+allow_indirect_imports = true

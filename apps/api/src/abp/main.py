@@ -1,6 +1,6 @@
 """Builds the API. Run with: uvicorn --factory abp.main:create_app"""
 
-from collections.abc import AsyncIterator, Awaitable, Callable
+from collections.abc import AsyncIterator, Awaitable, Callable, Mapping
 from contextlib import asynccontextmanager
 
 from fastapi import Depends, FastAPI, Request, Response
@@ -11,11 +11,19 @@ from abp.core.config import Settings, get_settings
 from abp.core.db import Database
 from abp.core.mail import make_mailer
 from abp.identity import accounts, organizations
+from abp.integrations.vault import Vault
+from abp.model_gateway import api as model_gateway
+from abp.model_gateway.gateway import ModelGateway
+from abp.model_gateway.providers import default_providers
+from abp.model_gateway.types import ModelProvider, ProviderCode
 from abp.permissions import list_endpoints, public
 
 
-def create_app(settings: Settings | None = None) -> FastAPI:
+def create_app(
+    settings: Settings | None = None, providers: Mapping[ProviderCode, ModelProvider] | None = None
+) -> FastAPI:
     settings = settings or get_settings()
+    vault = Vault.load(settings.secret_keys_file)  # refuses to start without a usable key file
     db = Database(settings)
 
     @asynccontextmanager
@@ -32,6 +40,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         openapi_url="/openapi.json" if docs else None,
     )
     app.state.settings, app.state.db, app.state.mailer = settings, db, make_mailer(settings)
+    app.state.gateway = ModelGateway(db, vault, providers or default_providers())
 
     @app.middleware("http")
     async def block_cross_site_writes(
@@ -58,6 +67,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     app.include_router(accounts.router)
     app.include_router(organizations.router)
+    app.include_router(model_gateway.router)
 
     list_endpoints(app)  # refuses to start if any endpoint does not say who may call it
     return app

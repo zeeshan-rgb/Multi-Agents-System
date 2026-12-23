@@ -15,16 +15,22 @@ from abp.core.db import Database
 from abp.main import create_app
 from abp.permissions import Tenant, list_endpoints, tenant_with
 from tests.conftest import People
+from tests.fake_providers import GOOD_KEYS
 
 PUBLIC = {"/health", "/auth/register", "/auth/password-reset", "/auth/set-password", "/auth/login"}
 
 # A valid body for each organization endpoint that needs one. A new endpoint must be added here.
-BODIES: dict[tuple[str, str], dict[str, str]] = {
+WORKSPACE = "/organizations/{org_id}/workspaces/{workspace_id}"
+BODIES: dict[tuple[str, str], dict[str, Any]] = {
     ("PATCH", "/organizations/{org_id}"): {"name": "Changed"},
     ("POST", "/organizations/{org_id}/workspaces"): {"name": "Changed"},
     ("PATCH", "/organizations/{org_id}/workspaces/{workspace_id}"): {"name": "Changed 2"},
     ("PATCH", "/organizations/{org_id}/members/{member_id}"): {"role": "analyst"},
     ("POST", "/organizations/{org_id}/invitations"): {"email": "new@example.com", "role": "viewer"},
+    ("PUT", WORKSPACE + "/ai/keys/{provider}"): {"key": GOOD_KEYS["anthropic"]},
+    ("PUT", WORKSPACE + "/ai/models"): {"models": ["anthropic/claude-haiku-5-5"]},
+    ("POST", WORKSPACE + "/ai/try"): {"model": "anthropic/claude-haiku-5-5", "prompt": "Hi"},
+    ("PUT", "/organizations/{org_id}/ai-limits"): {"period": "month", "limit_usd": "5"},
 }
 
 
@@ -71,6 +77,7 @@ def test_one_organization_cannot_reach_another(shared_app: FastAPI, people: Peop
         "invitation_id": ada.client.post(
             f"{base}/invitations", json={"email": "p@example.com", "role": "viewer"}
         ).json()["id"],
+        "provider": "anthropic",
     }
     scoped = [(e.method, e.path) for e in list_endpoints(shared_app) if "{org_id}" in e.path]
     assert len(scoped) >= 14
@@ -84,20 +91,22 @@ def test_one_organization_cannot_reach_another(shared_app: FastAPI, people: Peop
     def snapshot() -> list[Any]:
         return [
             ada.client.get(f"{base}{p}").json()
-            for p in ("", "/workspaces", "/members", "/invitations", "/audit-log")
+            for p in ("", "/workspaces", "/members", "/invitations", "/audit-log", "/ai-limits")
         ]
 
     before = snapshot()
     for method, path in scoped:
         response = call(eve.client, method, path, org_a)
         assert (response.status_code, response.json()) == (404, {"detail": "Not found."}), (method, path)
-        if path.count("{") > 1:  # her own organization, but Ada's workspace, member or invitation
+        if "_id}" in path.replace(
+            "{org_id}", ""
+        ):  # her own organization, but Ada's workspace, member or invitation
             assert call(eve.client, method, path, org_e).status_code == 404, (method, path)
     assert snapshot() == before
 
     # The same calls work for Ada, so the refusals above were not caused by a malformed request.
-    order = {"GET": 0, "PATCH": 1, "POST": 2, "DELETE": 3}
-    for method, path in sorted(scoped, key=lambda s: order[s[0]]):
+    order = {"GET": 0, "PATCH": 1, "PUT": 1, "POST": 2, "DELETE": 3}
+    for method, path in sorted(scoped, key=lambda s: (order[s[0]], -len(s[1]))):
         client = bob.client if path.endswith("/leave") else ada.client
         if (method, path) == ("DELETE", "/organizations/{org_id}/members/{member_id}"):
             ids["member_id"] = ada.member_id(org_a, people.add(ada, org_a, "viewer").email)

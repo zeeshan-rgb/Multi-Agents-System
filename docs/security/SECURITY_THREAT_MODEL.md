@@ -59,9 +59,9 @@ Code checks named permissions such as `approvals.decide`, not role names, so cus
 | Harmful generated SQL | Read-only account, parsed SQL, limits | Planned |
 | Harmful generated code or dependencies | Isolated sandbox with no keys and no network | Planned |
 | Tampering with tests to make a fix pass | Existing test changes are flagged, original tests run separately | Planned |
-| Stolen provider or database keys | Envelope encryption, decrypted only in the gateways, never logged or shown again | Planned |
+| Stolen provider or database keys | Envelope encryption, decrypted only in the gateways, never logged or shown again; bound to their organization so rows cannot be swapped | AI provider keys tested. Backups of the key file are still manual |
 | Compromised dependency | Hashed lock files, delay before adopting releases, few dependencies | In place for Python |
-| Runaway cost | Cost reserved before each call, limits on depth, tasks and steps | Depth limit tested |
+| Runaway cost | Cost reserved before each call, limits on depth, tasks and steps | Depth limit and cost reservation tested, including simultaneous calls |
 | Connections used to reach internal systems | Block private and metadata addresses, check again after DNS lookup and redirects | Planned |
 | Account takeover | Modern password hashing, rate limits, revocable sessions, two-factor for administrators before the beta | Tested, except two-factor, which is planned |
 | Misuse by our own staff | Separate database roles, logged and time-limited support access | Planned |
@@ -70,7 +70,7 @@ Code checks named permissions such as `approvals.decide`, not role names, so cus
 
 ## Data sent to AI providers
 
-Questions, table structure, query results and code are sent to the provider the customer selects. Customers must be told this before connecting anything, and can exclude tables, columns and repositories. Each provider's retention and training terms must be reviewed before the beta.
+Questions, table structure, query results and code are sent to the provider the customer selects. Customers must be told this before connecting anything, and can exclude tables, columns and repositories. OpenAI and Google are asked not to store requests. Google may use content sent with free keys to improve its products, so the key form asks for a key from a paid project. Each provider's retention and training terms must be reviewed before the beta.
 
 ## Rules for this repository
 

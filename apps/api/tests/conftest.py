@@ -22,6 +22,8 @@ from abp.core import security
 from abp.core.config import Settings, get_settings
 from abp.identity import accounts
 from abp.main import create_app
+from abp.model_gateway.providers import default_providers
+from tests.fake_providers import FakeProviders
 
 PASSWORD = "correct horse battery"
 
@@ -81,9 +83,19 @@ class Outbox:
         return found[1]
 
 
+FAKE = FakeProviders()
+
+
+@pytest.fixture
+def ai() -> Iterator[FakeProviders]:
+    FAKE.reset()
+    yield FAKE
+    FAKE.reset()
+
+
 @pytest.fixture(scope="session")
 def shared_app(settings: Settings) -> Iterator[FastAPI]:
-    app = create_app(settings)
+    app = create_app(settings, default_providers(FAKE.transport))
     yield app
     app.state.db.dispose()
 

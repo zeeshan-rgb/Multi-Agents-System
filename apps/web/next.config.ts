@@ -15,6 +15,8 @@ const config: NextConfig = {
     },
   ],
   poweredByHeader: false,
+  // The default gives up after 30 seconds, while an AI call with its retries can take minutes and still be charged.
+  experimental: { proxyTimeout: 600_000 },
 };
 
 export default config;

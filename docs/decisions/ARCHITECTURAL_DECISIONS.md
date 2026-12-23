@@ -45,3 +45,8 @@ Versions checked on 2026-12-23: FastAPI 0.168.4, Pydantic 2.14.4, SQLAlchemy 2.1
 
 ## ADR-011: SQL written directly, without an object mapper
 **Accepted, 2026-12-23.** The database enforces the important rules, so queries stay visible and close to the schema. SQLAlchemy provides connections, transactions and safe parameters. **Cost:** column names are checked by tests, not by the type checker.
+
+## ADR-012: No AI call without a spending limit, and no hidden change of model
+**Accepted, 2026-12-23.** The gateway refuses every call until the organization has a monthly limit. An unlimited default would be easier to start with, but one runaway agent could cost a customer a great deal.
+
+Anthropic can move a refused request to another model by itself. We leave that off, because it could use a model the workspace has not approved, at a price we did not reserve. Our own fallback uses only approved models and records each change.

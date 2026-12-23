@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Button, Loaded, PageHeader, Problem } from "@/components/ui";
+import { money, providerName } from "@/lib/ai";
 import { type AuditEntry, api, type Member, type Role, useAction, useApi } from "@/lib/api";
 import { useOrganization } from "@/lib/organization";
 import { ROLES } from "@/lib/roles";
@@ -9,6 +10,8 @@ import { ROLES } from "@/lib/roles";
 const PAGE = 50;
 
 const role = (value?: string) => ROLES[value as Role]?.name ?? value ?? "";
+
+const names = (value: unknown) => (Array.isArray(value) ? value.join(", ") : "");
 
 function describe(entry: AuditEntry, person: (id?: string | null) => string): string {
   const d = entry.details;
@@ -35,6 +38,23 @@ function describe(entry: AuditEntry, person: (id?: string | null) => string): st
       return `removed ${person(d.user_id)}`;
     case "member.left":
       return "left the organization";
+    case "ai_key.added":
+      return `added a key for ${providerName(d.provider)}`;
+    case "ai_key.replaced":
+      return `replaced the key for ${providerName(d.provider)}`;
+    case "ai_key.removed":
+      return `removed the key for ${providerName(d.provider)}`;
+    case "ai_models.changed":
+      return [
+        d.added?.length ? `approved ${names(d.added)}` : "",
+        d.removed?.length ? `withdrew approval for ${names(d.removed)}` : "",
+      ]
+        .filter(Boolean)
+        .join(" and ");
+    case "ai_limit.changed": {
+      const limit = `the AI spending limit per ${d.period} for ${entry.target_kind === "workspace" ? "a workspace" : "the organization"}`;
+      return d.limit_usd == null ? `removed ${limit}` : `set ${limit} to ${money(d.limit_usd)}`;
+    }
     default:
       return entry.action; // a new kind of event is shown as it is, never hidden
   }

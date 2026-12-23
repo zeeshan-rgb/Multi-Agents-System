@@ -159,7 +159,7 @@ test("pages fit a phone and errors offer a way forward", async ({ page }) => {
   await page.getByRole("button", { name: "Create organization" }).click();
   await expect(page.getByText("Not available yet")).toBeVisible();
   const base = page.url();
-  for (const path of ["", "/members", "/workspaces", "/activity", "/settings"]) {
+  for (const path of ["", "/members", "/workspaces", "/ai", "/activity", "/settings"]) {
     await page.goto(base + path);
     await expect(page.getByRole("main").getByRole("heading").first()).toBeVisible();
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);

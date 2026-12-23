@@ -16,6 +16,8 @@ class Settings(BaseSettings):
     app_database_url: SecretStr
     auth_database_url: SecretStr
     migration_database_url: SecretStr
+    # Master keys for stored credentials. Kept outside the repository and the database.
+    secret_keys_file: Path
     web_origin: str = "http://localhost:3410"
     mail_dir: Path = API_DIR / "var" / "mail"
     session_days: int = 14

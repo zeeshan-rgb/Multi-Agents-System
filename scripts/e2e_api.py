@@ -5,6 +5,7 @@ Run by Playwright. Only the database named abp_e2e is ever dropped.
 
 import os
 import shutil
+import sys
 from pathlib import Path
 
 import psycopg
@@ -35,4 +36,12 @@ os.environ["ABP_MAIL_DIR"] = str(MAIL)
 get_settings.cache_clear()
 
 command.upgrade(Config(str(ROOT / "apps" / "api" / "alembic.ini")), "head")
-uvicorn.run("abp.main:create_app", factory=True, port=8411, log_level="warning")
+
+# Browser tests never reach a real AI provider: only the network is replaced, by the test double.
+sys.path.insert(0, str(ROOT / "apps" / "api"))
+from abp.main import create_app  # noqa: E402
+from abp.model_gateway.providers import default_providers  # noqa: E402
+from tests.fake_providers import FakeProviders  # noqa: E402
+
+app = create_app(providers=default_providers(FakeProviders().transport))
+uvicorn.run(app, port=8411, log_level="warning")

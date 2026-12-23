@@ -13,6 +13,7 @@ from abp.core.mail import Mailer
 from abp.core.ratelimit import limit
 from abp.core.security import new_token, token_hash
 from abp.identity.accounts import Name
+from abp.integrations.connections import remove_all_keys
 from abp.permissions import AppSettings, Db, Tenant, User, client_ip, tenant_with
 
 router = APIRouter(tags=["organizations"])
@@ -210,6 +211,7 @@ def delete_workspace(workspace_id: UUID, tenant: CanManageWorkspaces) -> None:
     if len(live) == 1:
         raise HTTPException(409, "An organization needs at least one workspace.")
     tenant.conn.execute(text("UPDATE workspaces SET deleted_at = now() WHERE id = :w"), {"w": workspace_id})
+    remove_all_keys(tenant.conn, tenant.org_id, workspace_id)
     tenant.audit("workspace.deleted", ("workspace", workspace_id))
 
 

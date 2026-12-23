@@ -1,6 +1,6 @@
 # Web app design
 
-**Status: implemented for Phase 1.** The name "AI Workforce" is a placeholder until the product has one.
+**Status: implemented for Phases 1 and 2.** The name "AI Workforce" is a placeholder until the product has one.
 
 ## Idea
 
@@ -18,7 +18,7 @@ Colours are defined once in `apps/web/src/app/globals.css`.
 
 ## Screens
 
-Sign in, create an account, recover a password, accept an invitation, create an organization, and inside an organization: overview, members, workspaces, activity and settings.
+Sign in, create an account, recover a password, accept an invitation, create an organization, and inside an organization: overview, members, workspaces, AI (limits, keys, models, trial, usage), activity and settings.
 
 ## Language
 

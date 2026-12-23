@@ -19,8 +19,8 @@ END $$;
 
 INSERT INTO roles VALUES ('owner','Organization Owner') ON CONFLICT DO NOTHING;
 INSERT INTO permissions VALUES ('data.query','Run read-only queries'),('repo.write','Change a repository') ON CONFLICT DO NOTHING;
-INSERT INTO models (id,provider,model_name,input_usd_per_mtok,output_usd_per_mtok,price_effective_from)
-  VALUES ('00000000-0000-0000-0000-0000000000f1','anthropic','test-model',1,1,'2026-01-01');
+INSERT INTO models (id,provider,model_name,display_name,input_usd_per_mtok,output_usd_per_mtok,cached_input_usd_per_mtok,cache_write_usd_per_mtok,price_effective_from,price_checked_on)
+  VALUES ('00000000-0000-0000-0000-0000000000f1','anthropic','test-model','Test',1,1,1,1,'2026-01-01','2026-01-01');
 INSERT INTO tool_definitions (id,code,version,tier,required_permission,input_schema,output_schema,timeout_seconds)
   VALUES ('00000000-0000-0000-0000-0000000000e1','repo.merge',1,'human_approval','repo.write','{}','{}',30);
 INSERT INTO users (id,email,display_name) VALUES

@@ -70,7 +70,13 @@ One interface with an adapter for each provider. Agents name a model from the re
 - **Retries:** only for rate limits, timeouts and server errors, with increasing delays and a fixed maximum.
 - **Fallback:** only to a model the workspace has approved, and always recorded. A refusal is not a reason to try another provider.
 
-Model names, prices and features are looked up in each provider's documentation in Phase 2, not assumed here.
+- **Setup:** nothing is sent until the organization has a monthly limit and the workspace has a key and an approved model.
+- **Lost answers:** if we cannot learn what a call cost (a timeout, or our own crash), the whole reservation counts as spent and is marked as an estimate.
+- **Provider libraries:** the adapters set the address, the key and the allowed headers themselves, and turn the libraries' own retries off. Environment variables could otherwise redirect a key, and hidden retries would escape the budget.
+
+Prices were read from the official price pages on 2026-12-23; the links are in `migrations/sql/0003_model_gateway.sql`. A price change is a new row with a later start date. **Limits of the cost figures:** they assume standard, global prices. Regional processing surcharges and negotiated discounts are not included, so the provider's invoice is the final word.
+
+Text only for now. Tool use, streaming and answers above 16,000 tokens come with the agents in Phase 3.
 
 ## Data Intelligence: how SQL is made safe
 

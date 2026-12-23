@@ -19,6 +19,66 @@ export type AuditEntry = {
   created_at: string;
 };
 
+export type Provider = {
+  code: string;
+  name: string;
+  key: {
+    hint: string;
+    health: "untested" | "healthy" | "failing" | "revoked";
+    last_checked_at: string | null;
+  } | null;
+};
+// Money and token prices arrive as text, because they are exact decimal numbers.
+export type AiModel = {
+  ref: string;
+  provider: string;
+  name: string;
+  input_usd_per_mtok: string;
+  output_usd_per_mtok: string;
+  long_prompt_tokens: number | null;
+  approved: boolean;
+};
+export type AiSetup = { providers: Provider[]; models: AiModel[] };
+export type Period = "run" | "day" | "month";
+export type Limit = {
+  workspace_id: string | null;
+  period: Period;
+  limit_usd: string;
+  spent_usd: string | null;
+};
+export type Trial = {
+  text: string;
+  model: string;
+  refused: boolean;
+  truncated: boolean;
+  input_tokens: number;
+  output_tokens: number;
+  cost_usd: string;
+  latency_ms: number;
+};
+export type Usage = {
+  month_usd: string;
+  by_model: {
+    model: string;
+    calls: number;
+    input_tokens: number;
+    output_tokens: number;
+    cost_usd: string;
+  }[];
+  recent: {
+    id: string;
+    created_at: string;
+    model: string;
+    workspace: string;
+    fallback_from: string | null;
+    attempt: number;
+    outcome: "ok" | "refused" | "rate_limited" | "error" | "timeout" | "unknown";
+    cost_usd: string;
+    cost_is_estimate: boolean;
+    latency_ms: number;
+  }[];
+};
+
 export class ApiError extends Error {
   constructor(
     readonly status: number,

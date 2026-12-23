@@ -29,7 +29,7 @@ export function Button({
 export function Field({ label, hint, ...props }: ComponentProps<"input"> & { label: string; hint?: string }) {
   const id = useId();
   return (
-    <div className="grid gap-1.5">
+    <div className="grid content-start gap-1.5">
       <label htmlFor={id} className="font-semibold">
         {label}
       </label>

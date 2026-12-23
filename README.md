@@ -2,7 +2,7 @@
 
 AI agents that answer questions from a company's data, fix issues in its code, and connect the two, with people in control of risky actions.
 
-**Status: Phase 1 complete. People can register, set up an organization, invite teammates and manage access, in the web app and the API. There are no AI agents yet.** To run it, see [CONTRIBUTING.md](CONTRIBUTING.md).
+**Status: Phases 1 and 2 are built. People can register, set up an organization, invite teammates, and connect Claude, OpenAI or Gemini with their own keys and spending limits. Real AI calls have not been tested yet, and there are no AI agents yet.** To run it, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 | Document | Covers |
 | --- | --- |

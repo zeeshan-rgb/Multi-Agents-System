@@ -7,7 +7,6 @@ import { useOrganization } from "@/lib/organization";
 import { ROLES } from "@/lib/roles";
 
 const NOT_BUILT = [
-  ["AI providers", "Connect Claude, OpenAI or Gemini with your own key and spending limits."],
   ["Agents and approvals", "Give agents work, and decide on anything risky."],
   ["Data questions", "Ask about your business data and see the query behind each answer."],
   ["Code fixes", "Turn a bug report into a tested pull request."],

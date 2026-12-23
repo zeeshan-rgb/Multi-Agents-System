@@ -12,6 +12,7 @@ const SECTIONS = [
   { path: "", name: "Overview", needs: "org.view" },
   { path: "/members", name: "Members", needs: "members.view" },
   { path: "/workspaces", name: "Workspaces", needs: "org.view" },
+  { path: "/ai", name: "AI", needs: "integrations.manage" },
   { path: "/activity", name: "Activity", needs: "audit.view" },
   { path: "/settings", name: "Settings", needs: "org.view" },
 ];

@@ -1,6 +1,6 @@
 # Roadmap
 
-**Phase 1 is complete. Phase 2, the model gateway, is next.**
+**Phase 1 is complete. Phase 2, the model gateway, is built and tested without real AI calls. It is finished once a real call has been made with each provider.**
 
 The blueprint contains two different phase lists. This uses the one in Part 15, with tenant isolation moved to Phase 1 ([ADR-003](../decisions/ARCHITECTURAL_DECISIONS.md)). The blueprint's 9 to 12 months assumed a small team and is not a commitment, so this lists order, not dates.
 
@@ -47,7 +47,7 @@ Each one is a small change with its own tests.
 
 | Needed | By | Why |
 | --- | --- | --- |
-| AI provider API keys, entered by the owner | Phase 2 | Real calls cannot be tested without them |
+| AI provider API keys, entered by the owner | Now, to finish Phase 2 | Real calls cannot be tested without them |
 | Container engine on E:, or a remote sandbox | Phase 6 | AI-written code must run in isolation; C: has only 3.5 GB free |
 | GitHub App registration | Phase 6 | Repository access |
 | More free memory | Now | Windows ran out of memory during Phase 1, with Polarion, Chrome and other projects running |

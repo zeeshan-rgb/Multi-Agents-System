@@ -88,4 +88,6 @@ The blueprint's `task_assignments` is covered by `agent_executions`, which holds
 - **IDs** are random UUIDs, which work on every supported PostgreSQL version.
 - **JSONB** is used only for payloads whose shape varies by tool or message type.
 - **Prices** are kept per model with an effective date, so past costs stay correct when a provider changes its prices. Plans have no price, because pricing is not validated.
+- **Reservations** (`model_reservations`) hold the highest possible cost of each AI call in progress. They are replaced by a permanent `model_usage` row when the call ends.
+- **Secrets** are deleted for real when a key is replaced or removed, or its workspace is deleted. The connection row stays as history, without the key.
 - **Audit logs** have no foreign key to organizations, so they survive account deletion. How long to keep them is still to be decided.
